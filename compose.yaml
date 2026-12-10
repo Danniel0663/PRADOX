@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:17.12-bookworm
+    environment: &db
+      POSTGRES_USER: ${POSTGRES_USER:-pradox}
+      POSTGRES_DB: ${POSTGRES_DB:-pradox}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/configure.py first}
+    volumes:
+      - history:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  auth:
+    image: pradox-auth:local
+    build: firebase
+    volumes:
+      - accounts:/home/node/accounts
+    command: ["firebase", "emulators:start", "--project", "demo-pradox", "--only", "auth", "--import=/home/node/accounts/snapshot", "--export-on-exit=/home/node/accounts/snapshot"]
+    stop_grace_period: 25s
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9099/').then(r=>r.json()).then(j=>process.exit(j.authEmulator?.ready ? 0 : 1)).catch(()=>process.exit(1))"]
+      interval: 4s
+      timeout: 4s
+      retries: 35
+  api:
+    image: pradox:local
+    build:
+      context: .
+      target: ${PRADOX_TARGET:-app}
+    environment:
+      <<: *db
+      DB_HOST: db
+      FIREBASE_AUTH_EMULATOR_HOST: auth:9099
+    ports: ["127.0.0.1:${PRADOX_PORT:-8085}:8000"]
+    depends_on:
+      auth:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/ready',timeout=3).close()"]
+      interval: 4s
+      timeout: 4s
+      retries: 25
+volumes:
+  history:
+  accounts:

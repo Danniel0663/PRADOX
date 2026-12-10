@@ -1,0 +1,63 @@
+name: PRADOX CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start Flutter web, Firebase Auth emulator and PostgreSQL
+        run: |
+          python3 scripts/configure.py
+          docker compose up -d --build --wait --wait-timeout 180
+      - name: Test schedules, statistics, Firebase identity and history
+        run: |
+          api=$(docker compose ps -q api)
+          docker run --rm --network "container:$api" \
+            -e PRADOX_TEST_URL=http://127.0.0.1:8000 \
+            --mount "type=bind,src=$PWD/tests,dst=/checks,readonly" \
+            pradox:local python -m unittest discover -s /checks -v
+      - name: Verify account and check-in persistence through a restart
+        env:
+          PRADOX_TEST_URL: http://127.0.0.1:8085
+        run: python3 scripts/check_persistence.py
+      - name: Verify desktop and mobile flows in Chromium
+        run: |
+          api=$(docker compose ps -q api)
+          docker run --rm --ipc=host --network "container:$api" \
+            -e PRADOX_TEST_URL=http://127.0.0.1:8000 \
+            --mount "type=bind,src=$PWD/frontend-tests,dst=/project,readonly" \
+            mcr.microsoft.com/playwright:v1.57.0-noble \
+            bash -ec 'mkdir /suite; cp -r /project/. /suite; cd /suite; npm ci --no-audit; npm test'
+      - name: Collect service logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop the test stack
+        if: always()
+        run: docker compose down --volumes
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Analyze and test Flutter and build the Android debug APK
+        run: |
+          mkdir -p .artifacts
+          docker build --target flutter -t pradox-flutter:ci .
+          docker run --rm --mount "type=bind,src=$PWD/.artifacts,dst=/out" pradox-flutter:ci \
+            bash -ec 'flutter analyze --no-pub; flutter test --no-pub; flutter build apk --debug --no-pub; cp build/app/outputs/flutter-apk/app-debug.apk /out/pradox-debug.apk'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pradox-debug-android
+          path: .artifacts/pradox-debug.apk
+          if-no-files-found: error
+          compression-level: 0

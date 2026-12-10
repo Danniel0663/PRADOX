@@ -1,0 +1,11 @@
+.git
+.env
+.venv
+mobile/.dart_tool
+mobile/build
+mobile/android/.gradle
+mobile/android/local.properties
+**/__pycache__
+docs
+frontend-tests
+.artifacts

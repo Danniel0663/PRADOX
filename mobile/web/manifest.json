@@ -1,0 +1,16 @@
+{
+  "name": "PRADOX · Hábitos",
+  "short_name": "PRADOX",
+  "lang": "es",
+  "description": "Seguimiento de hábitos, cumplimiento y recordatorios.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F4F6F1",
+  "theme_color": "#234536",
+  "icons": [
+    {"src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/Icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/Icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/Icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
