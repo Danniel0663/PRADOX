@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 
+import 'diary_glyph.dart';
+
 export 'dashboard_views.dart';
 export 'forms.dart';
 
-const moss = Color(0xff234536);
-const ink = Color(0xff202d26);
-const soft = Color(0xff516459);
-const paper = Color(0xfff4f6f1);
-const line = Color(0xffdce4db);
-const sage = Color(0xffe8efe3);
-const lime = Color(0xffe0eea6);
+const moss = Color(0xff63384b);
+const ink = Color(0xff33242d);
+const soft = Color(0xff66525d);
+const paper = Color(0xfff9f2ee);
+const line = Color(0xffe7d8da);
+const sage = Color(0xfff4e3e6);
+const lime = Color(0xfff8d7b7);
 
 class Brand extends StatelessWidget {
   const Brand({super.key});
@@ -24,7 +26,7 @@ class Brand extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsets.all(8),
-          child: Icon(Icons.spa_outlined, size: 22, color: moss),
+          child: DiaryGlyph('brand', size: 22, color: moss),
         ),
       ),
       SizedBox(width: 10),
@@ -257,7 +259,7 @@ class Shell extends StatelessWidget {
                 width: 218,
                 padding: const EdgeInsets.fromLTRB(17, 25, 17, 14),
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: Color(0xfffff9f4),
                   border: Border(right: BorderSide(color: line)),
                 ),
                 child: Column(

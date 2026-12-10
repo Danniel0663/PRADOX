@@ -6,7 +6,9 @@ PRADOX ayuda a programar hábitos, registrar su cumplimiento y mantener una ruti
 
 [![PRADOX CI](https://github.com/Danniel0663/PRADOX/actions/workflows/ci.yml/badge.svg)](https://github.com/Danniel0663/PRADOX/actions/workflows/ci.yml)
 
-![Tablero de PRADOX con el cumplimiento diario y los hábitos de la demostración](docs/dashboard.png)
+![Rutina diaria de PRADOX con sesiones pendientes, progreso semanal y recomendación](docs/dashboard.png)
+
+[Vista móvil en Chromium](docs/movil.png)
 
 ## Ejecutar en local
 

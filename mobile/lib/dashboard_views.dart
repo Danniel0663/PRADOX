@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'client.dart';
+import 'diary_glyph.dart';
 import 'forms.dart';
-import 'views.dart' show CardSurface, ink, lime, line, moss, sage, soft;
+import 'views.dart' show CardSurface, ink, line, moss, sage, soft;
 
 String dayLabel(String iso) {
   final date = DateTime.parse(iso);
@@ -80,7 +81,18 @@ class TodayView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final habits = rows(dashboard['habits']);
+    final habits = [...rows(dashboard['habits'])]
+      ..sort((left, right) {
+        int priority(Data habit) => habit['scheduled_today'] != true
+            ? 2
+            : habit['done_today'] == true
+            ? 1
+            : 0;
+        final order = priority(left).compareTo(priority(right));
+        return order != 0
+            ? order
+            : (left['title'] as String).compareTo(right['title'] as String);
+      });
     final active = habits
         .where((habit) => habit['scheduled_today'] == true)
         .toList();
@@ -103,10 +115,11 @@ class TodayView extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         Container(
-          padding: const EdgeInsets.all(22),
+          padding: const EdgeInsets.fromLTRB(22, 17, 22, 19),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [moss, Color(0xff38604a)]),
-            borderRadius: BorderRadius.circular(20),
+            color: const Color(0xffffe2cb),
+            border: Border.all(color: const Color(0xffefc6b0)),
+            borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
             children: [
@@ -114,65 +127,54 @@ class TodayView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Cumplimiento de hoy',
-                      style: TextStyle(
-                        color: Color(0xffedf5e6),
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
                     Text(
                       '$done de $denominator',
                       style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 37,
+                        color: ink,
+                        fontSize: 30,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: -1,
+                        letterSpacing: -.7,
                       ),
                     ),
-                    Text(
-                      denominator == 1
-                          ? 'hábito programado'
-                          : 'hábitos programados',
-                      style: const TextStyle(color: Color(0xffe4eddf)),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'Sesiones completadas hoy',
+                      style: TextStyle(color: soft),
                     ),
-                    const SizedBox(height: 13),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              SizedBox(
+                width: 126,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${(rate * 100).round()}%',
+                      style: const TextStyle(
+                        color: moss,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(10),
                       child: LinearProgressIndicator(
                         value: rate,
                         minHeight: 7,
-                        backgroundColor: const Color(0xff577362),
-                        color: lime,
+                        backgroundColor: const Color(0xffe6baa4),
+                        color: moss,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 20),
-              Container(
-                width: 73,
-                height: 73,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: lime, width: 3),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  '${(rate * 100).round()}%',
-                  style: const TextStyle(
-                    color: lime,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 19),
         LayoutBuilder(
           builder: (context, size) {
             final list = CardSurface(
@@ -210,7 +212,13 @@ class TodayView extends StatelessWidget {
                 ],
               ),
             );
-            final tip = CardSurface(
+            final tip = Container(
+              padding: const EdgeInsets.all(19),
+              decoration: BoxDecoration(
+                color: const Color(0xfffff9f3),
+                border: Border.all(color: line),
+                borderRadius: BorderRadius.circular(14),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -250,22 +258,94 @@ class TodayView extends StatelessWidget {
                 ],
               ),
             );
+            final companion = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                WeekStrip(days: rows(dashboard['stats']['days'])),
+                const SizedBox(height: 13),
+                tip,
+              ],
+            );
             return size.maxWidth >= 670
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(flex: 7, child: list),
                       const SizedBox(width: 17),
-                      Expanded(flex: 4, child: tip),
+                      Expanded(flex: 4, child: companion),
                     ],
                   )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [list, const SizedBox(height: 14), tip],
+                    children: [list, const SizedBox(height: 14), companion],
                   );
           },
         ),
       ],
+    );
+  }
+}
+
+class WeekStrip extends StatelessWidget {
+  const WeekStrip({required this.days, super.key});
+  final List<Data> days;
+
+  @override
+  Widget build(BuildContext context) {
+    final week = days.reversed.take(7).toList().reversed;
+    return CardSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Últimos 7 días',
+            style: TextStyle(
+              color: ink,
+              fontWeight: FontWeight.w800,
+              fontSize: 18,
+            ),
+          ),
+          const SizedBox(height: 11),
+          Row(
+            children: [
+              for (final day in week)
+                Expanded(
+                  child: Tooltip(
+                    message:
+                        '${dayLabel(day['day'] as String)} · ${day['done']} de ${day['planned']}',
+                    child: Column(
+                      children: [
+                        Text(
+                          (day['day'] as String).substring(8),
+                          style: const TextStyle(color: soft, fontSize: 11),
+                        ),
+                        const SizedBox(height: 5),
+                        Container(
+                          width: 18,
+                          height: 18,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: day['done'] == 0 ? line : moss,
+                            ),
+                            color: day['done'] == 0 ? Colors.transparent : moss,
+                          ),
+                          child: day['done'] == 0
+                              ? null
+                              : const Icon(
+                                  Icons.check,
+                                  color: Colors.white,
+                                  size: 12,
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -290,12 +370,6 @@ class HabitRow extends StatelessWidget {
     final scheduled = habit['scheduled_today'] == true;
     final category = habit['category'] as String;
     final reminder = (habit['reminder'] as String?)?.substring(0, 5);
-    final icon = switch (category) {
-      'wellness' => Icons.water_drop_outlined,
-      'movement' => Icons.directions_walk_rounded,
-      'learning' => Icons.menu_book_outlined,
-      _ => Icons.checklist_rounded,
-    };
     return Row(
       children: [
         DecoratedBox(
@@ -305,7 +379,7 @@ class HabitRow extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.all(9),
-            child: Icon(icon, color: moss, size: 20),
+            child: DiaryGlyph(category, color: moss, size: 20),
           ),
         ),
         const SizedBox(width: 10),
