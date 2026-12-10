@@ -31,8 +31,16 @@ test.describe('mobile', () => {
     await expect(page.getByText('Mis hábitos', { exact: true })).toBeVisible({ timeout: 25000 });
     await page.getByRole('button', { name: /Nuevo hábito/ }).click();
     await page.getByRole('textbox', { name: /Nombre del hábito/ }).fill('Escribir en el diario');
-    await page.getByRole('textbox', { name: /Recordatorio/ }).fill('00:00');
+    const time = page.getByRole('textbox', { name: /Recordatorio \(HH:MM\)/ });
+    await time.click();
+    await page.keyboard.type('00:00', { delay: 50 });
+    await expect(time).toHaveValue('00:00');
+    const saved = page.waitForResponse(response =>
+      response.url().endsWith('/api/habits') && response.request().method() === 'POST');
     await page.getByRole('button', { name: /Guardar hábito/ }).click();
+    const creation = await saved;
+    expect(creation.status()).toBe(201);
+    expect(await creation.json()).toMatchObject({ title: 'Escribir en el diario', reminder: '00:00:00' });
     await expect(page.getByText('Escribir en el diario', { exact: true })).toBeVisible();
     await page.getByRole('tab', { name: /Recordatorios/ }).click({ timeout: 7000 });
     await expect(page.getByText('Recordatorios pendientes', { exact: true })).toBeVisible();
