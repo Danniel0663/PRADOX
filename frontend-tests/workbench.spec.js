@@ -33,8 +33,13 @@ test.describe('mobile', () => {
     await page.getByRole('textbox', { name: /Nombre del hábito/ }).fill('Escribir en el diario');
     const time = page.getByRole('textbox', { name: /Recordatorio \(HH:MM\)/ });
     await time.click();
-    await page.keyboard.type('00:00', { delay: 50 });
-    await expect(time).toHaveValue('00:00');
+    await expect(time).toBeFocused();
+    // Flutter can reconnect the web text input during focus on a touch viewport.
+    await expect(async () => {
+      await time.fill('00:00');
+      await expect(time).toHaveValue('00:00', { timeout: 700 });
+    }).toPass({ timeout: 7000 });
+    await time.press('Tab');
     const saved = page.waitForResponse(response =>
       response.url().endsWith('/api/habits') && response.request().method() === 'POST');
     await page.getByRole('button', { name: /Guardar hábito/ }).click();
