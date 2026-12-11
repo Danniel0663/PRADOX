@@ -24,7 +24,7 @@ jobs:
           mkdir -p _site
           docker build --target flutter -t pradox-flutter:pages .
           docker run --rm --mount "type=bind,src=$PWD/_site,dst=/out" pradox-flutter:pages \
-            bash -ec 'flutter build web --release --no-pub --no-web-resources-cdn --base-href /PRADOX/ --dart-define=PRADOX_PUBLIC_DEMO=true; cp -r build/web/. /out/'
+            bash -ec 'flutter build web --release --no-pub --no-web-resources-cdn --base-href /PRADOX/ --dart-define=PRADOX_PUBLIC_DEMO=true; cp -r build/web/. /out/; chown -R "$1:$2" /out' bash "$(id -u)" "$(id -g)"
           python3 public_demo/build.py
       - uses: actions/upload-pages-artifact@v4
         with:
