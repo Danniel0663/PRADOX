@@ -1,0 +1,33 @@
+name: Public demo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Build the public demo
+        run: |
+          mkdir -p _site
+          docker build --target flutter -t pradox-flutter:pages .
+          docker run --rm --mount "type=bind,src=$PWD/_site,dst=/out" pradox-flutter:pages \
+            bash -ec 'flutter build web --release --no-pub --no-web-resources-cdn --base-href /PRADOX/ --dart-define=PRADOX_PUBLIC_DEMO=true; cp -r build/web/. /out/'
+          python3 public_demo/build.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: publish
+        uses: actions/deploy-pages@v4

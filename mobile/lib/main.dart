@@ -134,6 +134,11 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   }
 
   Future<void> enter({bool demo = false}) => run(() async {
+    if (Client.publicDemoEnabled) {
+      setState(() => account = 'Demo pública');
+      await fetch();
+      return;
+    }
     final demoId = List.generate(
       4,
       (_) => Random.secure().nextInt(65536).toRadixString(16).padLeft(4, '0'),
@@ -255,6 +260,38 @@ class _WorkspaceState extends State<Workspace> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     if (account == null) {
+      if (Client.publicDemoEnabled) {
+        return Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'PRADOX',
+                      style: Theme.of(context).textTheme.displayMedium,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Organiza tus hábitos, registra sesiones y revisa tu progreso. La demo incluye datos de ejemplo y guarda tus cambios en este navegador.',
+                    ),
+                    const SizedBox(height: 24),
+                    if (problem case final text?) Problem(text),
+                    FilledButton(
+                      onPressed: busy ? null : () => enter(demo: true),
+                      child: const Text('Explorar con datos de ejemplo'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      }
       return LoginView(
         email: email,
         password: password,

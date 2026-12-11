@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'public_demo.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -17,6 +19,8 @@ class ApiException implements Exception {
 }
 
 class Client {
+  static const publicDemoEnabled =
+      kIsWeb && bool.fromEnvironment('PRADOX_PUBLIC_DEMO');
   static const configured = String.fromEnvironment('API_BASE_URL');
   String get origin => configured.isNotEmpty
       ? configured
@@ -26,6 +30,15 @@ class Client {
   String? token;
 
   Future<Data> request(String method, String path, [Data? body]) async {
+    if (publicDemoEnabled) {
+      final result =
+          jsonDecode(publicDemoRequest(method, path, jsonEncode(body ?? {})))
+              as Data;
+      final status = result['status'] as int;
+      final value = result['data'] as Data;
+      if (status >= 400) throw ApiException(status, value['detail'] as String);
+      return value;
+    }
     final request = http.Request(method, Uri.parse('$origin/api$path'));
     request.headers['Accept'] = 'application/json';
     if (token case final value?) {

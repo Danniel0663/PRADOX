@@ -6,6 +6,10 @@ PRADOX ayuda a programar hábitos, registrar su cumplimiento y mantener una ruti
 
 [![PRADOX CI](https://github.com/Danniel0663/PRADOX/actions/workflows/ci.yml/badge.svg)](https://github.com/Danniel0663/PRADOX/actions/workflows/ci.yml)
 
+**[Abrir demo pública](https://danniel0663.github.io/PRADOX/)** · Sin registro
+
+Empieza con hábitos de ejemplo o crea los tuyos. Puedes marcar sesiones, comparar el progreso de 7 y 30 días, cambiar la zona horaria y usar la bandeja de recordatorios. La demo guarda los cambios en este navegador. El entorno local permite probar cuentas de Firebase, persistencia en PostgreSQL y los avisos del dispositivo con el cliente Android. [Ver el cliente Android](docs/android.png).
+
 ![Rutina diaria de PRADOX con sesiones pendientes, progreso semanal y recomendación](docs/dashboard.png)
 
 [Vista móvil en Chromium](docs/movil.png)
